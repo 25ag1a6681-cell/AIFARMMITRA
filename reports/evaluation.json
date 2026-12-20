@@ -1,0 +1,227 @@
+{
+  "samples": 581,
+  "accuracy": 0.9672977624784854,
+  "macro_precision": 0.9664149082102637,
+  "macro_recall": 0.964225113122172,
+  "macro_f1": 0.965215045127778,
+  "classes": [
+    "Rice Blast",
+    "Brown Spot",
+    "Bacterial Leaf Blight"
+  ],
+  "confusion_matrix": [
+    [
+      149,
+      2,
+      9
+    ],
+    [
+      5,
+      195,
+      0
+    ],
+    [
+      3,
+      0,
+      218
+    ]
+  ],
+  "per_class": {
+    "Rice Blast": {
+      "precision": 0.9490445859872612,
+      "recall": 0.93125,
+      "f1": 0.9400630914826499,
+      "false_positives": 8,
+      "false_negatives": 11,
+      "support": 160
+    },
+    "Brown Spot": {
+      "precision": 0.9898477157360406,
+      "recall": 0.975,
+      "f1": 0.982367758186398,
+      "false_positives": 2,
+      "false_negatives": 5,
+      "support": 200
+    },
+    "Bacterial Leaf Blight": {
+      "precision": 0.960352422907489,
+      "recall": 0.9864253393665159,
+      "f1": 0.9732142857142858,
+      "false_positives": 9,
+      "false_negatives": 3,
+      "support": 221
+    }
+  },
+  "loss": 0.13375676282250326,
+  "training_samples": 2324,
+  "training_config": {
+    "device": "cpu",
+    "epochs": 15,
+    "batch_size": 16,
+    "learning_rate": 0.0005,
+    "seed": 42
+  },
+  "validation_metrics": {
+    "samples": 581,
+    "accuracy": 0.9518072289156626,
+    "macro_precision": 0.9539283360160766,
+    "macro_recall": 0.9450584464555053,
+    "macro_f1": 0.948462140214635,
+    "classes": [
+      "Rice Blast",
+      "Brown Spot",
+      "Bacterial Leaf Blight"
+    ],
+    "confusion_matrix": [
+      [
+        139,
+        2,
+        19
+      ],
+      [
+        4,
+        196,
+        0
+      ],
+      [
+        3,
+        0,
+        218
+      ]
+    ],
+    "per_class": {
+      "Rice Blast": {
+        "precision": 0.952054794520548,
+        "recall": 0.86875,
+        "f1": 0.9084967320261439,
+        "false_positives": 7,
+        "false_negatives": 21,
+        "support": 160
+      },
+      "Brown Spot": {
+        "precision": 0.98989898989899,
+        "recall": 0.98,
+        "f1": 0.9849246231155778,
+        "false_positives": 2,
+        "false_negatives": 4,
+        "support": 200
+      },
+      "Bacterial Leaf Blight": {
+        "precision": 0.919831223628692,
+        "recall": 0.9864253393665159,
+        "f1": 0.9519650655021834,
+        "false_positives": 19,
+        "false_negatives": 3,
+        "support": 221
+      }
+    },
+    "loss": 0.16879251117140004
+  },
+  "training_history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.6983309549739561,
+      "train_accuracy": 0.7121342512908778,
+      "validation_loss": 0.524405974939645,
+      "validation_accuracy": 0.7848537005163512
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.5891260799155178,
+      "train_accuracy": 0.7633390705679862,
+      "validation_loss": 0.46061627630933016,
+      "validation_accuracy": 0.8261617900172117
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.5090859950922443,
+      "train_accuracy": 0.8093803786574871,
+      "validation_loss": 0.46461481420185397,
+      "validation_accuracy": 0.8296041308089501
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.5196621056883347,
+      "train_accuracy": 0.7969018932874354,
+      "validation_loss": 0.42112667917589724,
+      "validation_accuracy": 0.8605851979345955
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.47479218070150037,
+      "train_accuracy": 0.8154044750430293,
+      "validation_loss": 0.3228234274251941,
+      "validation_accuracy": 0.8554216867469879
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.45180295923285557,
+      "train_accuracy": 0.8296041308089501,
+      "validation_loss": 0.2946572552039168,
+      "validation_accuracy": 0.8812392426850258
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.40820279709751145,
+      "train_accuracy": 0.8412220309810671,
+      "validation_loss": 0.3221975048417274,
+      "validation_accuracy": 0.8846815834767642
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.40724063724946236,
+      "train_accuracy": 0.8429432013769363,
+      "validation_loss": 0.20886753307152123,
+      "validation_accuracy": 0.9294320137693631
+    },
+    {
+      "epoch": 9,
+      "train_loss": 0.36664539598659474,
+      "train_accuracy": 0.8631669535283993,
+      "validation_loss": 0.23100416369979845,
+      "validation_accuracy": 0.9122203098106713
+    },
+    {
+      "epoch": 10,
+      "train_loss": 0.3788497672639082,
+      "train_accuracy": 0.8562822719449226,
+      "validation_loss": 0.20476705733552036,
+      "validation_accuracy": 0.9242685025817556
+    },
+    {
+      "epoch": 11,
+      "train_loss": 0.3301437952637467,
+      "train_accuracy": 0.8760757314974182,
+      "validation_loss": 0.18361615354961455,
+      "validation_accuracy": 0.9449225473321858
+    },
+    {
+      "epoch": 12,
+      "train_loss": 0.3529771371983415,
+      "train_accuracy": 0.8567125645438899,
+      "validation_loss": 0.18661238127444163,
+      "validation_accuracy": 0.9328743545611016
+    },
+    {
+      "epoch": 13,
+      "train_loss": 0.37456106185502724,
+      "train_accuracy": 0.8618760757314974,
+      "validation_loss": 0.17968902225235858,
+      "validation_accuracy": 0.9449225473321858
+    },
+    {
+      "epoch": 14,
+      "train_loss": 0.3088147180626191,
+      "train_accuracy": 0.8868330464716007,
+      "validation_loss": 0.16879251117140004,
+      "validation_accuracy": 0.9518072289156626
+    },
+    {
+      "epoch": 15,
+      "train_loss": 0.3194059116858829,
+      "train_accuracy": 0.8812392426850258,
+      "validation_loss": 0.17298580936946475,
+      "validation_accuracy": 0.9500860585197934
+    }
+  ]
+}
