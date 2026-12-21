@@ -1,5 +1,32 @@
 export const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 const IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
+const API_BASE_URL = (import.meta.env?.VITE_API_BASE_URL ?? "").trim();
+
+export function resolveApiUrl(path, baseUrl = API_BASE_URL) {
+  if (!baseUrl) {
+    const isNative =
+      typeof window !== "undefined"
+      && typeof window.Capacitor !== "undefined"
+      && window.Capacitor.isNativePlatform?.();
+    if (isNative) {
+      throw new Error(
+        "This Android build requires VITE_API_BASE_URL to be configured with the deployed HTTPS API origin.",
+      );
+    }
+    return path;
+  }
+  const base = new URL(baseUrl);
+  const localHost = ["localhost", "127.0.0.1"].includes(base.hostname);
+  if (
+    (base.protocol !== "https:" && !(base.protocol === "http:" && localHost))
+    || base.pathname !== "/"
+    || base.search
+    || base.hash
+  ) {
+    throw new Error("VITE_API_BASE_URL must be an HTTPS origin (HTTP is allowed only for localhost).");
+  }
+  return new URL(path, base).toString();
+}
 
 export function validateImageFile(file, language = "en") {
   const isTelugu = language === "te";
@@ -21,9 +48,10 @@ export async function uploadLeafImage(file, language = "en") {
   if (problem) throw new Error(problem);
   const body = new FormData();
   body.append("file", file);
+  const endpoint = resolveApiUrl("/api/predict");
   let response;
   try {
-    response = await fetch("/api/predict", { method: "POST", body });
+    response = await fetch(endpoint, { method: "POST", body });
   } catch {
     throw new Error(language === "te"
       ? "సేవను చేరుకోలేకపోయాము. ఇంటర్నెట్ లేదా సర్వర్ స్థితిని తనిఖీ చేయండి."
@@ -52,9 +80,10 @@ export async function uploadLeafImage(file, language = "en") {
 }
 
 export async function getHealth() {
+  const endpoint = resolveApiUrl("/api/health");
   let response;
   try {
-    response = await fetch("/api/health");
+    response = await fetch(endpoint);
   } catch {
     throw new Error("Could not reach the service.");
   }
@@ -71,7 +100,10 @@ export async function getHealth() {
 }
 
 export async function getTreatments(disease) {
-  const response = await fetch(`/api/treatments?disease=${encodeURIComponent(disease)}`);
+  const endpoint = resolveApiUrl(
+    `/api/treatments?disease=${encodeURIComponent(disease)}`,
+  );
+  const response = await fetch(endpoint);
   let payload;
   try {
     payload = await response.json();

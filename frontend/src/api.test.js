@@ -1,7 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { getHealth, MAX_IMAGE_BYTES, validateImageFile } from "./api.js";
+import {
+  getHealth,
+  MAX_IMAGE_BYTES,
+  resolveApiUrl,
+  validateImageFile,
+} from "./api.js";
 
 test("image validation accepts supported image formats and enforces the limit", () => {
   assert.equal(validateImageFile({ type: "image/png", size: 123 }), null);
@@ -40,4 +45,20 @@ test("health request reports service errors", async () => {
   } finally {
     globalThis.fetch = originalFetch;
   }
+});
+
+test("API URLs support same-origin and secure remote deployments", () => {
+  assert.equal(resolveApiUrl("/api/health", ""), "/api/health");
+  assert.equal(
+    resolveApiUrl("/api/health", "https://mitra.example"),
+    "https://mitra.example/api/health",
+  );
+  assert.equal(
+    resolveApiUrl("/api/health", "http://localhost:8000"),
+    "http://localhost:8000/api/health",
+  );
+  assert.throws(
+    () => resolveApiUrl("/api/health", "http://api.example"),
+    /HTTPS origin/u,
+  );
 });

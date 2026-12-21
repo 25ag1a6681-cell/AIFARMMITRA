@@ -11,6 +11,7 @@ from fastapi import Depends, FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
@@ -34,6 +35,20 @@ from backend.app.model import DiseasePredictor
 
 logging.basicConfig(level=os.getenv("LOG_LEVEL", "INFO"))
 logger = logging.getLogger(__name__)
+
+
+def configured_frontend_origins() -> list[str]:
+    configured = os.getenv("FRONTEND_ORIGINS")
+    if configured is None:
+        configured = os.getenv("FRONTEND_ORIGIN", "http://localhost:5173")
+    origins = list(dict.fromkeys(
+        origin.strip().rstrip("/")
+        for origin in configured.split(",")
+        if origin.strip()
+    ))
+    if "*" in origins:
+        raise ValueError("Configure explicit frontend origins; wildcard CORS is disabled.")
+    return origins
 
 
 class RequestBodyTooLarge(Exception):
@@ -127,10 +142,9 @@ def create_app(
     app.state.predictor = predictor
     app.state.max_upload_bytes = upload_limit
 
-    origin = os.getenv("FRONTEND_ORIGIN", "http://localhost:5173")
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=[origin],
+        allow_origins=configured_frontend_origins(),
         allow_methods=["GET", "POST"],
         allow_headers=["Content-Type"],
     )
@@ -163,7 +177,7 @@ def create_app(
         rejection_ready = model.rejection_ready
         prediction_ready = model.prediction_ready
         return {
-            "status": "ok" if database_ok else "degraded",
+            "status": "ok" if prediction_ready else "degraded",
             "database_ready": database_ok,
             "model_ready": model.ready,
             "classification_ready": classification_ready,
@@ -300,6 +314,16 @@ def create_app(
                 for record in records
             ],
         }
+
+    frontend_dist = Path(
+        os.getenv("FRONTEND_DIST_DIR", "frontend/dist")
+    ).resolve()
+    if (frontend_dist / "index.html").is_file():
+        app.mount(
+            "/",
+            StaticFiles(directory=str(frontend_dist), html=True),
+            name="frontend",
+        )
 
     return app
 

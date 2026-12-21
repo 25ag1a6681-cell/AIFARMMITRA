@@ -47,6 +47,7 @@ class PredictionRecord(Base):
 
 
 def build_engine(database_url: str):
+    database_url = normalize_database_url(database_url)
     connect_args: dict[str, Any] = {}
     if database_url.startswith("sqlite"):
         connect_args["check_same_thread"] = False
@@ -56,6 +57,12 @@ def build_engine(database_url: str):
                 db_path = Path.cwd() / db_path
             db_path.parent.mkdir(parents=True, exist_ok=True)
     return create_engine(database_url, connect_args=connect_args, pool_pre_ping=True)
+
+
+def normalize_database_url(database_url: str) -> str:
+    if database_url.startswith(("postgres://", "postgresql://")):
+        return "postgresql+psycopg://" + database_url.split("://", 1)[1]
+    return database_url
 
 
 def create_session_factory(engine):

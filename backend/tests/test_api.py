@@ -7,7 +7,7 @@ import pytest
 import torch
 
 from backend.app.database import Treatment
-from backend.app.main import create_app
+from backend.app.main import configured_frontend_origins, create_app
 from backend.app.model import ScratchCNN
 
 
@@ -38,6 +38,7 @@ def image_bytes() -> bytes:
 def test_health_reports_database_and_missing_model(client):
     response = client.get("/api/health")
     assert response.status_code == 200
+    assert response.json()["status"] == "degraded"
     assert response.json()["database_ready"] is True
     assert response.json()["model_ready"] is False
     assert response.json()["classification_ready"] is False
@@ -80,6 +81,35 @@ def test_health_lists_classes_in_partial_model(tmp_path):
         "Water or Environmental Stress",
         "Unknown or Other",
     ]
+
+
+def test_frontend_origins_support_multiple_explicit_origins(monkeypatch):
+    monkeypatch.setenv(
+        "FRONTEND_ORIGINS",
+        "https://app.example, https://localhost,https://app.example/",
+    )
+    assert configured_frontend_origins() == ["https://app.example", "https://localhost"]
+
+
+def test_frontend_origins_reject_wildcard(monkeypatch):
+    monkeypatch.setenv("FRONTEND_ORIGINS", "*")
+    with pytest.raises(ValueError, match="wildcard CORS is disabled"):
+        configured_frontend_origins()
+
+
+def test_app_serves_built_frontend_when_configured(tmp_path, monkeypatch):
+    frontend_dist = tmp_path / "dist"
+    frontend_dist.mkdir()
+    (frontend_dist / "index.html").write_text("<main>AI FARM MITRA</main>")
+    monkeypatch.setenv("FRONTEND_DIST_DIR", str(frontend_dist))
+    app = create_app(
+        database_url=f"sqlite:///{(tmp_path / 'static.db').as_posix()}",
+        model_path=tmp_path / "missing-checkpoint.pt",
+    )
+    with TestClient(app) as test_client:
+        response = test_client.get("/")
+    assert response.status_code == 200
+    assert "AI FARM MITRA" in response.text
 
 
 def test_partial_model_upload_abstains_instead_of_returning_a_disease_label(tmp_path):

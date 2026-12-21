@@ -359,3 +359,92 @@ Those terms do not independently establish rights in every underlying image.
 The checkpoint and evaluation report are versioned for reproducibility.
 Keep `.env`, `.venv`, local datasets, source archives, and database files out
 of Git.
+
+## Production deployment
+
+The repository includes a Docker-based deployment configuration
+(`Dockerfile`) and a Render Blueprint (`render.yaml`). The container:
+
+- builds the Vite frontend;
+- includes `models/best.pt`;
+- runs Alembic migrations before Uvicorn starts;
+- serves the frontend and `/api` routes from one HTTPS origin;
+- uses `/api/health` as the health check.
+
+Set these production environment variables:
+
+| Variable | Required value |
+|---|---|
+| `DATABASE_URL` | A managed PostgreSQL URL; Render or another provider may supply it as `postgresql://...` and the application normalizes it to `psycopg`. |
+| `MODEL_PATH` | `models/best.pt` |
+| `MAX_UPLOAD_BYTES` | `10485760` or an approved lower limit |
+| `FRONTEND_ORIGINS` | Exact public web and Android origins, comma-separated; do not use `*` |
+| `LOG_LEVEL` | `INFO` |
+
+Build and run the same-origin container locally:
+
+```powershell
+docker build -t ai-farm-mitra .
+docker run --rm -p 10000:10000 `
+  -e DATABASE_URL=sqlite:///./data/ai_farm_mitra.db `
+  ai-farm-mitra
+```
+
+A public URL and provider account are still required for an actual deployment.
+Render's free web tier spins down and does not preserve local files; use a
+managed PostgreSQL database for durable prediction history. Free PostgreSQL
+databases have retention limits and are not suitable as permanent production
+storage.
+
+## Android APK
+
+The Android wrapper is in `frontend/android/`. It uses Capacitor 9,
+application ID `com.aifarmmitra.app`, API 26 minimum, and the Android 37
+target SDK. Camera/gallery file input remains in the existing mobile web UI.
+The manifest contains the Internet permission required for an HTTPS backend.
+
+For the web build and Android project:
+
+```powershell
+cd frontend
+npm ci
+npm run build
+npx cap sync android
+cd android
+.\gradlew.bat assembleDebug
+```
+
+A verified debug APK is present at
+`releases/AI-FARM-MITRA-debug.apk`. It is not a Google Play release APK and
+is not signed with a release key. No APK should claim a deployed backend
+connection until `VITE_API_BASE_URL` is set to the verified HTTPS API origin
+before building.
+
+The native wrapper currently has no local Android device or emulator attached.
+The APK package metadata was verified, but launch and upload behavior on a
+physical device remain to be tested. Install and launch a device build with:
+
+```powershell
+adb install -r releases\AI-FARM-MITRA-debug.apk
+adb shell monkey -p com.aifarmmitra.app -c android.intent.category.LAUNCHER 1
+```
+
+A release keystore, key alias, keystore passwords, and Android SDK signing
+configuration are user-controlled secrets and are not stored in this
+repository.
+
+## SEO and Search Console
+
+Set `VITE_PUBLIC_SITE_URL=https://your-real-domain.example` before the
+frontend build. The Vite build adds a canonical URL, Open Graph URL, sitemap,
+and sitemap declaration to `robots.txt`. The public `robots.txt` excludes API,
+documentation, and OpenAPI routes.
+
+After the real HTTPS deployment exists:
+
+1. Verify the public domain in Google Search Console.
+2. Submit `https://your-real-domain.example/sitemap.xml`.
+3. Request indexing for the `/` landing page.
+
+Google does not guarantee immediate indexing. No domain or Search Console
+verification is claimed until the public URL is actually reachable.

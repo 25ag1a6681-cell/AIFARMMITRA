@@ -1,0 +1,14 @@
+{
+  "appId": "com.aifarmmitra.app",
+  "appName": "AI FARM MITRA",
+  "webDir": "dist",
+  "backgroundColor": "#f6f7ed",
+  "android": {
+    "backgroundColor": "#f6f7ed",
+    "minWebViewVersion": 60,
+    "allowMixedContent": false,
+    "buildOptions": {
+      "releaseType": "APK"
+    }
+  }
+}
